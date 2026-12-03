@@ -101,3 +101,22 @@ def test_skill_md_states_the_same_rewrite_interval():
 def test_full_width_hyphen_in_a_step4_key_is_the_same_row():
     # review of 0.53: 「4－稀釋液」 and 「4-稀釋液」 are one draft row
     assert draft._key("4－稀釋液") == draft._key("4-稀釋液") == draft._key("4‐稀釋液")
+
+
+def test_splitting_a_merged_row_needs_no_delete_line():
+    steps = "15 | 1 | x\n16 | 2 | x\n17 | 3 | x"
+    for key in ("15-17", "15-16-17"):
+        old = f"1 | 0 | a\n{key} | 120-152 | b\nnote"
+        full = "1 | 0 | a\n" + steps
+        assert draft.missing_rows(old, full) == []
+        assert draft.merge(old, full) == full  # a full rewrite: the old note goes too
+        assert draft.merge(old, steps) == full + "\nnote"  # an ordinary update
+
+
+def test_a_merged_row_stays_until_every_step_has_a_row():
+    old = "15-17 | 120-152 | b"
+    for update in ("15 | 1 | x\n16 | 2 | x", "15 | 1 | x\n16 | 刪除\n17 | 3 | x", "15-16 | 1 | x\n17 | 3 | x"):
+        assert draft.missing_rows(old, update) == ["15-17"]
+        assert old in draft.merge(old, update)
+    kept = "15-17 | 121-150 | c\n15 | 1 | x\n16 | 2 | x\n17 | 3 | x"  # the update rewrites the merged row itself
+    assert "15-17 | 121-150 | c" in draft.merge(old, kept)
