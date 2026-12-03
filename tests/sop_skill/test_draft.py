@@ -105,7 +105,7 @@ def test_full_width_hyphen_in_a_step4_key_is_the_same_row():
 
 def test_splitting_a_merged_row_needs_no_delete_line():
     steps = "15 | 1 | x\n16 | 2 | x\n17 | 3 | x"
-    for key in ("15-17", "15-16-17"):
+    for key in ("15-17", "15-16-17", "15,16,17", "15、16、17"):
         old = f"1 | 0 | a\n{key} | 120-152 | b\nnote"
         full = "1 | 0 | a\n" + steps
         assert draft.missing_rows(old, full) == []
@@ -120,3 +120,11 @@ def test_a_merged_row_stays_until_every_step_has_a_row():
         assert old in draft.merge(old, update)
     kept = "15-17 | 121-150 | c\n15 | 1 | x\n16 | 2 | x\n17 | 3 | x"  # the update rewrites the merged row itself
     assert "15-17 | 121-150 | c" in draft.merge(old, kept)
+
+
+def test_a_second_round_or_a_named_row_is_not_taken_for_a_merged_row():
+    for key in ("1-2", "22-2", "25-27 排氣", "25-27（第2次）"):
+        old = f"{key} | 60-70 | second"
+        update = "\n".join(f"{n} | 0 | x" for n in range(1, 31))
+        assert draft.missing_rows(old, update) == [key]
+        assert old in draft.merge(old, update)

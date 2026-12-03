@@ -5,8 +5,8 @@ whole table and sends it back every turn.
 - A row is `key | ...` (a leading/trailing `|` as in a Markdown table is fine; `|---|` lines are skipped).
   The key is the first column (`5`, `15-17`, `step_id`); `05`, `5.`, `步驟 5` and `5` are the same key,
   and so are `15-17`, `15–17` and `15 - 17`. A later row with the same key replaces the earlier one;
-  `key | 刪除` (any remark after 刪除) removes it. A merged row (`21-24`, `15-16-17`) is also removed when the update
-  has a row for each of its steps (21, 22, 23, 24): it was split, with or without `21-24 | 刪除`.
+  `key | 刪除` (any remark after 刪除) removes it. A merged row (`21-24`, `15,16,17`) is also removed when the
+  update has a row for each of its steps (21, 22, 23, 24): it was split, with or without `21-24 | 刪除`.
 - Lines without `|` are notes. They are added after the earlier notes (a line already there is not
   repeated), so one new note never erases the earlier ones. A full rewrite (every step row present)
   rewrites the notes too: its notes replace the earlier ones, so stale notes can be dropped.
@@ -58,12 +58,18 @@ def _parse(text: str) -> tuple[dict[str, str | None], list[str]]:
 
 
 def _split_up(key: str, have: dict) -> bool:
-    """A merged row (`21-24`, `15-16-17`) whose every step has its own row in `have`."""
-    if not re.fullmatch(r"\d+(-\d+)+", key):
+    """A merged row (`21-24`, `15-16-17`, `23,24`) whose every step has its own row in `have`. A key with a
+    name or a round (`25-27 排氣`, `25-27（第2次）`) is left alone: it may be another round of those steps."""
+    if key == "1-2":  # models also write N-2 for the second time of step N (`22-2`): here it could be either
         return False
-    steps = [int(n) for n in key.split("-")]
-    return steps == sorted(set(steps)) and all(
-        have.get(str(n)) is not None for n in range(steps[0], steps[-1] + 1))
+    if re.fullmatch(r"\d+(-\d+)+", key):
+        steps = [int(n) for n in key.split("-")]
+        wanted = range(steps[0], steps[-1] + 1)
+    elif re.fullmatch(r"\d+(\s*[,，、/]\s*\d+)+", key):
+        wanted = steps = [int(n) for n in re.findall(r"\d+", key)]
+    else:
+        return False
+    return steps == sorted(set(steps)) and all(have.get(str(n)) is not None for n in wanted)
 
 
 def _content(update: str) -> str:
