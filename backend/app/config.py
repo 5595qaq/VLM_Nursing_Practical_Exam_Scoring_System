@@ -48,12 +48,18 @@ class Settings:
     GAZELLE_INOUT_THRESHOLD = float(os.getenv("GAZELLE_INOUT_THRESHOLD", "0.5"))
     GAZELLE_DOT_RADIUS = _integer("GAZELLE_DOT_RADIUS", 10)
     # sop-video-skill: the model that drives the skill's external-program loop.
-    # "gemini" (default) uses the Vertex AI Gemini client; "claude" uses Claude on Vertex AI.
+    # "gemini" (default) uses the Vertex AI Gemini client; "claude" uses Claude on Vertex AI; "open" uses a
+    # managed open model on Vertex AI (OpenAI-compatible API, experimental).
+    # Grading uses Gemini, or the open model with "open" (clips become frames without sound).
     SOP_SKILL_PROVIDER = os.getenv("SOP_SKILL_PROVIDER", "gemini").strip().lower()
     SOP_SKILL_GEMINI_MODEL = os.getenv("SOP_SKILL_GEMINI_MODEL", "gemini-4-argon")
     # Optional; unset leaves the model defaults.
     SOP_SKILL_GEMINI_THINKING_LEVEL = os.getenv("SOP_SKILL_GEMINI_THINKING_LEVEL", "").strip().lower() or None
     SOP_SKILL_GEMINI_MAX_OUTPUT_TOKENS = _integer("SOP_SKILL_GEMINI_MAX_OUTPUT_TOKENS", 0, 0) or None
+    SOP_SKILL_OPEN_MODEL = os.getenv("SOP_SKILL_OPEN_MODEL", "deepseek-ai/deepseek-v4.1-flash-1017-maas")
+    SOP_SKILL_OPEN_MAX_TOKENS = _integer("SOP_SKILL_OPEN_MAX_TOKENS", 64000)  # reasoning included
+    # Without it DeepSeek answers at once, with no reasoning; empty sends nothing.
+    SOP_SKILL_OPEN_REASONING_EFFORT = os.getenv("SOP_SKILL_OPEN_REASONING_EFFORT", "high").strip().lower()
     CLAUDE_MODEL_NAME = os.getenv("CLAUDE_MODEL_NAME", "claude-opus-5-5")
     CLAUDE_VERTEX_REGION = os.getenv("CLAUDE_VERTEX_REGION", "global")
     CLAUDE_EFFORT = os.getenv("CLAUDE_EFFORT", "high")
@@ -74,8 +80,8 @@ class Settings:
     # Videos graded at once across all workers; each grading runs up to 3 Gemini tasks in parallel.
     SOP_GRADING_CONCURRENCY = _integer("SOP_GRADING_CONCURRENCY", 2)
 
-    if SOP_SKILL_PROVIDER not in ("gemini", "claude"):
-        raise ValueError("SOP_SKILL_PROVIDER must be 'gemini' or 'claude'")
+    if SOP_SKILL_PROVIDER not in ("gemini", "claude", "open"):
+        raise ValueError("SOP_SKILL_PROVIDER must be 'gemini', 'claude' or 'open'")
 
     if GEMINI_QUEUE_RETRY_MAX_SECONDS < GEMINI_QUEUE_RETRY_BASE_SECONDS:
         raise ValueError(

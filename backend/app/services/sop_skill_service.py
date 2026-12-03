@@ -1,5 +1,6 @@
 """External-program loop for sop-video-skill (SKILL.md section 0), driven by Gemini on Vertex AI
-(default, SOP_SKILL_PROVIDER=gemini) or Claude on Vertex AI (SOP_SKILL_PROVIDER=claude).
+(default, SOP_SKILL_PROVIDER=gemini), Claude on Vertex AI (SOP_SKILL_PROVIDER=claude) or a managed
+open model on Vertex AI (SOP_SKILL_PROVIDER=open).
 
 The skill is the system prompt; the model answers every turn with exactly one action JSON.
 This module validates the action with the skill's own validate_action.py, runs the matching
@@ -20,6 +21,7 @@ import importlib
 import json
 import logging
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -31,6 +33,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Awaitable, Callable
+
+import httpx
 
 from app.config import settings
 from app.services import agents, gcs_service, sop_checkpoint, usage
@@ -773,12 +777,150 @@ def _refusal_detail(reason: str | None, message) -> str:
     return ": ".join(str(part) for part in (reason, message) if part)
 
 
+OPEN_MODEL_URL = ("https://aiplatform.googleapis.com/v1/projects/{project}/locations/global"
+                  "/endpoints/openapi/chat/completions")
+_OPEN_RETRY_CODES = {408, 429, 500, 502, 503, 504}
+_google_credentials = None
+
+
+class OpenModelError(RuntimeError):
+    """An HTTP error of the open model endpoint. `status_code` lets the queue recognize a 429."""
+
+    def __init__(self, status_code: int, body: str):
+        super().__init__(f"open model request failed ({status_code}): {body[:500]}")
+        self.status_code = status_code
+
+
+def _google_token() -> str:
+    """Access token of the application default credentials; blocking, call through asyncio.to_thread."""
+    global _google_credentials
+    import google.auth
+    from google.auth.transport.requests import Request
+    if _google_credentials is None:
+        _google_credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    if not _google_credentials.valid:
+        _google_credentials.refresh(Request())
+    return _google_credentials.token
+
+
+OPEN_FRAME_SIDE = 768  # longest side of a clip frame sent to an open model
+
+
+def _clip_frames(path: str, fps: float) -> list[tuple[float, str]]:
+    """(seconds inside the clip, base64 JPEG) at `fps`, for models that take images but no video."""
+    import cv2
+    video = cv2.VideoCapture(str(path))
+    rate = video.get(cv2.CAP_PROP_FPS) or 30.0
+    frames, index = [], 0
+    try:
+        while True:
+            ok, image = video.read()
+            if not ok:
+                break
+            t = index / rate
+            index += 1
+            if t + 1e-6 < len(frames) / fps:
+                continue
+            scale = OPEN_FRAME_SIDE / max(image.shape[:2])
+            if scale < 1:
+                image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+            done, data = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 85])
+            if not done:
+                raise RuntimeError(f"could not encode a frame of {path}")
+            frames.append((t, base64.standard_b64encode(data.tobytes()).decode("ascii")))
+    finally:
+        video.release()
+    if not frames:
+        raise RuntimeError(f"no frames could be read from {path}")
+    return frames
+
+
+def _open_parts(content: list[dict]) -> list[dict]:
+    """Claude-style content blocks (build_content, build_task_content) -> OpenAI chat parts, same order.
+    A clip becomes its frames at the requested fps: these models take neither video nor sound."""
+    parts = []
+    for block in content:
+        if block["type"] == "text":
+            parts.append({"type": "text", "text": block["text"]})
+        elif block["type"] == "image":
+            data = block["source"]["data"]
+            # _image_block calls every image a JPEG, but the motion plot is a PNG.
+            mime = "image/png" if data.startswith("iVBORw0KGgo") else block["source"]["media_type"]
+            parts.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{data}"}})
+        elif block["type"] == "video":
+            frames = _clip_frames(block["path"], block["fps"])
+            parts.append({"type": "text", "text": (
+                f"這個片段以 {len(frames)} 張連續影格提供（每 {1 / block['fps']:g} 秒一張，標的是片段內秒數），沒有聲音。"
+                "你聽不到聲音：不要寫聽到什麼，也不要因為沒聽到就判錯誤；聲音只能參考任務說明列出的聲音峰值，"
+                "和畫面合起來仍不能確認時判無法判定。")})
+            for t, data in frames:
+                parts.append({"type": "text", "text": f"片段內 {t:.1f} s"})
+                parts.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}})
+        else:
+            raise ValueError(f"unsupported content block type for an open model: {block['type']!r}")
+    return parts
+
+
+async def _open_post(body: dict) -> dict:
+    """POST with the retries the Gemini SDK does for the other models: 1, 2, 4 ... 60 s."""
+    url = OPEN_MODEL_URL.format(project=settings.GCP_PROJECT_ID)
+    attempts = max(1, settings.GEMINI_RETRY_ATTEMPTS)
+    async with httpx.AsyncClient(timeout=None) as client:
+        for attempt in range(1, attempts + 1):
+            token = await asyncio.to_thread(_google_token)
+            try:
+                response = await client.post(url, json=body, headers={"Authorization": f"Bearer {token}"})
+            except httpx.TransportError as exc:
+                if attempt == attempts:
+                    raise
+                problem = type(exc).__name__
+            else:
+                if response.status_code == 200:
+                    return response.json()
+                if response.status_code not in _OPEN_RETRY_CODES or attempt == attempts:
+                    raise OpenModelError(response.status_code, response.text)
+                problem = str(response.status_code)
+            logger.warning("open model attempt %d/%d failed: %s", attempt, attempts, problem)
+            await asyncio.sleep(min(60, 2 ** (attempt - 1)) + random.random())
+
+
+async def open_call(system: str, content: list[dict]) -> ModelReply:
+    """One request to a managed open model on Vertex AI (OpenAI-compatible chat completions)."""
+    body = {"model": settings.SOP_SKILL_OPEN_MODEL, "max_tokens": settings.SOP_SKILL_OPEN_MAX_TOKENS,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system},
+                         {"role": "user", "content": await asyncio.to_thread(_open_parts, content)}]}
+    if settings.SOP_SKILL_OPEN_REASONING_EFFORT:
+        body["reasoning_effort"] = settings.SOP_SKILL_OPEN_REASONING_EFFORT
+    async with asyncio.timeout(settings.GEMINI_CALL_TIMEOUT_SECONDS):
+        data = await _open_post(body)
+    counts = usage.open_counts(data.get("usage"))
+    await usage.record("open", settings.SOP_SKILL_OPEN_MODEL, counts)
+    choice = (data.get("choices") or [{}])[0]
+    finish = choice.get("finish_reason")
+    stop_reason = {"length": "max_tokens", "content_filter": "refusal"}.get(finish, "end_turn")
+    return ModelReply((choice.get("message") or {}).get("content") or "", stop_reason,
+                      counts["input_tokens"] + counts["cached_input_tokens"], counts["output_tokens"],
+                      counts["cached_input_tokens"], counts["thinking_tokens"],
+                      finish if stop_reason == "refusal" else "")
+
+
 def model_name() -> str:
-    return settings.SOP_SKILL_GEMINI_MODEL if settings.SOP_SKILL_PROVIDER == "gemini" else settings.CLAUDE_MODEL_NAME
+    return {"gemini": settings.SOP_SKILL_GEMINI_MODEL, "claude": settings.CLAUDE_MODEL_NAME,
+            "open": settings.SOP_SKILL_OPEN_MODEL}[settings.SOP_SKILL_PROVIDER]
+
+
+def grading_model_name() -> str:
+    """Grading runs on Gemini (it sends clips with sound) unless the open model is being tried."""
+    return settings.SOP_SKILL_OPEN_MODEL if settings.SOP_SKILL_PROVIDER == "open" else settings.SOP_SKILL_GEMINI_MODEL
+
+
+def grading_model_call() -> ModelCall:
+    return open_call if settings.SOP_SKILL_PROVIDER == "open" else gemini_call
 
 
 def default_model_call() -> ModelCall:
-    return gemini_call if settings.SOP_SKILL_PROVIDER == "gemini" else claude_call
+    return {"gemini": gemini_call, "claude": claude_call, "open": open_call}[settings.SOP_SKILL_PROVIDER]
 
 
 def artifact_prefix(video_id: str, generation: int) -> str:

@@ -9,7 +9,7 @@ Columns use one meaning across providers:
 - cached_input_tokens: input read from the provider cache (Gemini implicit cache, Claude cache read)
 - cache_write_tokens: input written to the cache (Claude only; billed above the input price)
 - output_tokens: everything billed at the output price, thinking included
-- thinking_tokens: the thinking part of output_tokens (reported by Gemini only)
+- thinking_tokens: the thinking part of output_tokens (reported by Gemini, and by open models that send it)
 """
 import csv
 import io
@@ -51,6 +51,16 @@ def claude_counts(usage) -> dict:
             "cached_input_tokens": _int(getattr(usage, "cache_read_input_tokens", 0)),
             "cache_write_tokens": _int(getattr(usage, "cache_creation_input_tokens", 0)),
             "output_tokens": _int(usage.output_tokens), "thinking_tokens": 0}
+
+
+def open_counts(usage: dict | None) -> dict:
+    """OpenAI-style usage of a managed open model; completion_tokens already includes reasoning."""
+    usage = usage or {}
+    prompt = _int(usage.get("prompt_tokens"))
+    cached = min(_int((usage.get("prompt_tokens_details") or {}).get("cached_tokens")), prompt)
+    return {"input_tokens": prompt - cached, "cached_input_tokens": cached, "cache_write_tokens": 0,
+            "output_tokens": _int(usage.get("completion_tokens")),
+            "thinking_tokens": _int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens"))}
 
 
 async def record(provider: str, model: str, counts: dict) -> None:

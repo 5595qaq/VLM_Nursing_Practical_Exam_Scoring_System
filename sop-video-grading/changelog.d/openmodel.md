@@ -1,0 +1,1 @@
+- 後端：`SOP_SKILL_PROVIDER=open` 時，評分也用 `SOP_SKILL_OPEN_MODEL`（實驗）：片段拆成沒有聲音的連續影格，並告訴模型不要因為沒聽到聲音就判錯誤。預設仍用 Gemini，規則與版本不變。

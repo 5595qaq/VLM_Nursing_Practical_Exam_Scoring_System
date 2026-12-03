@@ -104,7 +104,7 @@ def versions(seg_tag: str, two_stage: bool = False, judge_only: bool = False) ->
     rubric = sop_grading_service.load_grading_module("rubric").load_rubric()
     found = {"rubric": rubric["version"],
              "skill": _rr().skill_version(sop_grading_service.grading_dir() / "SKILL.md"),
-             "model": settings.SOP_SKILL_GEMINI_MODEL, "segmentation": seg_tag}
+             "model": sop_skill_service.grading_model_name(), "segmentation": seg_tag}
     pipeline = _rr().JUDGE_ONLY if judge_only else _rr().TWO_STAGE if two_stage else None
     return {**found, "pipeline": pipeline} if pipeline else found
 

@@ -7,7 +7,8 @@ program supplies an opening overview sheet or an audio clip, the model may ask f
 overview / zoom / clip material, and ends with a final action grading exactly the task's criteria.
 
 Clips carry audio (flicking the syringe is judged by ear), which only Gemini accepts, so this
-loop always uses gemini_call regardless of SOP_SKILL_PROVIDER. Tasks with an audio criterion also
+loop uses gemini_call with SOP_SKILL_PROVIDER=gemini and claude; with open (experimental) the open model
+gets a clip as frames without sound. Tasks with an audio criterion also
 get the window's short sharp sounds (audio_peaks.py) listed next to the motion peaks; a video with no
 usable audio is announced so the agent does not mark the flick wrong for silence.
 """
@@ -31,7 +32,7 @@ from app.config import settings
 from app.services import gcs_service, sop_checkpoint, sop_skill_service
 from app.services.sop_skill_service import (USAGE_KEYS, Image, ModelCall, ScriptRunner, SkillRunError,
                                             _fmt_box, _fmt_t, _image_block, _strip_frontmatter, add_usage,
-                                            gemini_call, parse_action, refusal_error, skill_dir)
+                                            parse_action, refusal_error, skill_dir)
 
 GRADING_CONCURRENCY = 3
 MAX_TASK_TURNS = 8
@@ -728,7 +729,7 @@ async def run_task(task: dict, video_id: str, runner: GradingRunner, boxes: dict
     checkpoint_path = _task_checkpoint(workdir, task)
     # before the opening adds to the task
     mark = sop_checkpoint.fingerprint(rule_digest, task, segmentation, settings.GIT_COMMIT,
-                                      settings.SOP_SKILL_GEMINI_MODEL)
+                                      sop_skill_service.grading_model_name())
     saved = sop_checkpoint.load(checkpoint_path, mark)
     if saved and "observations" in saved:  # a describing task: its observations, and the facts they rest on
         state.observations, state.used, state.log = saved["observations"], saved["used"], saved["log"]
@@ -920,7 +921,7 @@ async def run_grading(video_path: Path, segmentation: dict, workdir: Path, model
     judging fails every described task (failed_tasks), whose checkpoints keep the observations."""
     rubric_mod = load_grading_module("rubric")
     rubric = rubric_mod.load_rubric()
-    model_call = model_call or gemini_call
+    model_call = model_call or sop_skill_service.grading_model_call()
     steps = rubric_mod.with_linked_steps(steps, rubric)  # 15 with 17, 7 with 8 (rubric wrong_with)
     result, old = _start_result(segmentation, rubric, previous, steps, resume)
     tasks = build_tasks(result, rubric, steps, segmentation, two_stage)
@@ -1069,7 +1070,7 @@ async def run_judge_only(segmentation: dict, descriptions: list[dict], workdir: 
     Returns the same keys as run_grading, with `judged` (task keys) and `judged_steps`."""
     rubric_mod = load_grading_module("rubric")
     rubric = rubric_mod.load_rubric()
-    model_call = model_call or gemini_call
+    model_call = model_call or sop_skill_service.grading_model_call()
     steps = rubric_mod.with_linked_steps(steps, rubric)
     entries = reusable_descriptions(descriptions, rubric, steps, segmentation)
     covered = {c["step_id"] for task, _ in entries for c in task["criteria"]}
@@ -1252,7 +1253,7 @@ async def run_sop_grading(video_uri: str, video_id: str, generation: int, segmen
     # None (unknown) when an attempt's rules were not recorded or could not be hashed.
     mixed = (None if any(not h["versions"] or not h["rules_digest"] for h in history)
              else len({(json.dumps(h["versions"], sort_keys=True), h["rules_digest"]) for h in history}) > 1)
-    return {**outcome, "files": files or {}, "model": settings.SOP_SKILL_GEMINI_MODEL,
+    return {**outcome, "files": files or {}, "model": sop_skill_service.grading_model_name(),
             "criterion_texts": texts, "versions": history[-1]["versions"],
             "rules_digest": history[-1]["rules_digest"], "attempts": history, "mixed_rules": mixed,
             "rules_changed_during_run": changed, **sop_skill_service.run_facts(), **extra}
