@@ -29,7 +29,7 @@ pytest backend/tests/test_agents.py backend/tests/test_model_retries.py -q
 pytest backend/tests/test_worker_reliability.py -k in_memory -q
 ```
 
-SOP skill（`sop-video-skill/`）的結果驗證（`schema.json`、`sop-video-skill/scripts/`）不需要資料庫，測試在 `tests/sop_skill/`；`test_draft.py` 檢查 draft 更新的合併（同一步驟取代、Markdown 表格列與分隔線、`05`／`5.` 視為同一步、`步驟 | 刪除`、備註接在後面不重複、各種 `無變動` 寫法、`missing_rows` 找出完整重寫漏掉的步驟列）：
+SOP skill（`sop-video-skill/`）的結果驗證（`schema.json`、`sop-video-skill/scripts/`）不需要資料庫，測試在 `tests/sop_skill/`；`test_draft.py` 檢查 draft 更新的合併（同一步驟取代、Markdown 表格列與分隔線、`05`／`5.` 視為同一步、`步驟 | 刪除`、合併列（`21-24`、`15,16,17`）拆開時自動移除而 `1-2` 與帶名稱或次數的列保留、備註接在後面不重複、各種 `無變動` 寫法、`missing_rows` 找出完整重寫漏掉的步驟列）：
 
 ```bash
 pip install -r tests/sop_skill/requirements.txt
