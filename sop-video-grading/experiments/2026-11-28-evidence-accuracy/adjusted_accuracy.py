@@ -7,6 +7,8 @@ Runs `scripts/review_accuracy.py` (evaluate + report, no model call) after these
 user on 2026-11-28 (see ../2026-11-28-evidence-accuracy.md):
   AS_MODEL     the human verdicts of these steps become the model's criterion verdicts; the evidence ratings
                the reviewers gave stay, so 時間不對／內容不符 still fail 判定＋證據.
+  TEACHER      the teacher confirmed the model's verdict and evidence: the human verdicts and evidence ratings
+               of these steps become the model's verdicts and 正確.
   --drop-sheet the steps decided by whether the drug sheet was visible or filmed are not counted (考場問題):
                the model judged 2a/4a/29a 無法判定 because the sheet was not seen (review_page.sheet_gate), or a
                reviewer's note says the sheet was not filmed (沒有藥單).
@@ -35,6 +37,10 @@ AS_MODEL = {
     ("VID_0030", 22): "22d 看到第二次抽藥沒打空氣；共用 SKILL 的「多次有對有錯 → 部分正確」還沒照 D-00-01 改（#142）",
     ("VID_0030", 27): "27a 看到 08:04.2–08:05.2 彈針，沒聽到聲音，依「只有聲音或動作」判無法判定",
 }
+# 老師確認模型的判定與證據都對（判定與證據都照模型）
+TEACHER = {
+    ("VID_0008", 10): "老師確認 10b 模型對：03:31.1 空針離開包裝後，03:32.8–03:36.5 旋緊針頭固定（2026-12-08）",
+}
 SHEET_NOTE = "沒有藥單"
 
 
@@ -51,6 +57,11 @@ def adjusted(runs: list[Path], labels: Path, result_paths: list[Path], drop_shee
             model = {c["criterion_id"]: c["verdict"] for c in step["criteria"]}
             res["decision"] = ""
             res["crit"] = {cid: (model[cid], ev) for cid, (_, ev) in res["crit"].items()}
+        if (vid, sid) in TEACHER and (vid, ver) in grading:
+            step = next(s for s in grading[(vid, ver)] if s["step_id"] == sid)
+            model = {c["criterion_id"]: c["verdict"] for c in step["criteria"]}
+            res["decision"] = ""
+            res["crit"] = {cid: (model[cid], "正確") for cid in res["crit"]}
 
     drop = {}
     if drop_sheet:
