@@ -1,0 +1,31 @@
+[
+ {
+  "turn": 1,
+  "seconds": 10.3,
+  "stop_reason": "end_turn",
+  "input_tokens": 21761,
+  "cached_input_tokens": 0,
+  "output_tokens": 115,
+  "thinking_tokens": 35,
+  "materials": [
+   "ov@310-317.5（hands_box，n=9）#0=05:10.0、#1=05:10.9、#2=05:11.9、#3=05:12.8、#4=05:13.8、#5=05:14.7、#6=05:15.6、#7=05:16.6、#8=05:17.5"
+  ],
+  "reply": "{\"action\": \"zoom\", \"times\": [313.8, 314.7, 315.6], \"region\": [0.25, 0.35, 0.65, 0.7], \"reason\": \"確認左手食指與中指夾住稀釋液瓶的姿勢\"}",
+  "errors": []
+ },
+ {
+  "turn": 2,
+  "seconds": 11.8,
+  "stop_reason": "end_turn",
+  "input_tokens": 22985,
+  "cached_input_tokens": 0,
+  "output_tokens": 162,
+  "thinking_tokens": 0,
+  "materials": [
+   "ov@310-317.5（hands_box，n=9）#0=05:10.0、#1=05:10.9、#2=05:11.9、#3=05:12.8、#4=05:13.8、#5=05:14.7、#6=05:15.6、#7=05:16.6、#8=05:17.5",
+   "zoom@313.8/314.7/315.6 region=[0.250, 0.350, 0.650, 0.700]"
+  ],
+  "reply": "{\"action\": \"final\", \"criteria\": [{\"criterion_id\": \"12a\", \"verdict\": \"正確\", \"explanation\": \"05:13.8–05:15.6 清楚看到考生以左手食指及中指夾住稀釋液瓶，姿勢符合標準。\", \"times\": [[313.8, 315.6]], \"evidence\": [\"ov@310-317.5 #4\", \"ov@310-317.5 #5\", \"zoom@313.8\", \"zoom@314.7\", \"zoom@315.6\"], \"confidence\": 0.95, \"reason\": null}]}",
+  "errors": []
+ }
+]

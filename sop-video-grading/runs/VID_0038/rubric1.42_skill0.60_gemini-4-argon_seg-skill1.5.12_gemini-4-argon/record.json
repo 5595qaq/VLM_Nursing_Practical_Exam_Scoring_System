@@ -1,0 +1,88 @@
+{
+ "video_id": "VID_0038",
+ "versions": {
+  "rubric": "1.42",
+  "skill": "0.60",
+  "model": "gemini-4-argon",
+  "segmentation": "skill1.5.12_gemini-4-argon"
+ },
+ "video_sha256": "8164619d2bf97cb056f3b1054e95305bf2e1077d09ecdbd3765ca1d6f782fb78",
+ "runs": [
+  {
+   "run": 1,
+   "by": "5595QAQ",
+   "date": "2026-11-26",
+   "commit": "9e4540b2541f5e6c205931124074492a266b1cb3",
+   "video_sha256": "8164619d2bf97cb056f3b1054e95305bf2e1077d09ecdbd3765ca1d6f782fb78",
+   "steps": [
+    10,
+    12,
+    13,
+    17,
+    22
+   ],
+   "failed_tasks": [
+    {
+     "task": "14",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "15-search",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "18",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "19",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "24",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "23-24",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "25",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "25-26-27",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "26",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    },
+    {
+     "task": "28",
+     "error": "ClientError: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'Spend cap breached for project: projects/537076988065 for service: aiplatform.googleapis.com. Correlation id: 5942729744727030541', 'status': 'PERMISSION_DENIED'}}"
+    }
+   ],
+   "segmentation": "reused segmentation.json of rubric1.42_skill0.60_2stage_gemini-4-argon_seg-skill1.5.12_gemini-4-argon",
+   "usage": {
+    "input_tokens": 329881,
+    "cached_input_tokens": 39892,
+    "output_tokens": 3262,
+    "thinking_tokens": 1072
+   },
+   "timing": {
+    "started_at": "2026-11-26T09:43:24+00:00",
+    "grading_seconds": 181.4,
+    "total_seconds": 181.7
+   }
+  }
+ ],
+ "segmentation_from": {
+  "record": "rubric1.42_skill0.60_2stage_gemini-4-argon_seg-skill1.5.12_gemini-4-argon",
+  "run": 1,
+  "date": "2026-11-26",
+  "by": "5595QAQ",
+  "commit": "e7c607f4dd2c1c0c7f1e4dbe503c7875c31ae83e",
+  "segmentation": "sop-video-skill 1.5.12 gemini-4-argon"
+ }
+}

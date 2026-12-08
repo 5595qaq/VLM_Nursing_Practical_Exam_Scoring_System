@@ -1,0 +1,953 @@
+{
+ "video_id": "VID_0110",
+ "rubric_version": "1.42",
+ "steps": [
+  {
+   "step_id": 1,
+   "verdict": "錯誤",
+   "explanation": "1a「洗手至少 10 秒（從按壓洗手液到洗手結束、雙手分開；中途中斷、重新按壓洗手液再洗時，前後各段相加；洗完後碰了洗手用品以外的物品再重洗時，只算最後一次碰物品之後的各段）」錯誤：00:02.0 按壓洗手液開始洗手，00:07.0 雙手分開停止搓洗，隨後於 00:09.0–00:11.0 指向紀錄單查看，洗手時間共 5.0 秒，未達 10 秒；1b「內、外、夾、弓、大、立、腕七個動作都有做到」錯誤：00:03.0–00:05.0 做「內」（掌心對掌心）與「夾」（十指交叉搓指縫），00:05.2–00:07.0 做「外」（手心搓手背），00:07.0 即雙手分開結束洗手，缺少「弓、大、立、腕」四個動作；1c「開始實際接觸或操作藥瓶、稀釋液、空針、包裝、治療車等物品之前完成洗手。單純低頭或目視紀錄單不算接觸；按壓洗手液開始洗手不列入。邊界容許 1 秒誤差（含 1 秒）。」正確：已檢查 00:00.0–00:13.0 全段：00:00.0–00:01.5 雙手置於身前未接觸任何物品，00:02.0–00:02.5 按壓乾洗手液，00:03.0–00:07.5 搓洗雙手，00:08.0–00:11.0 雙手懸空於身前，直到 00:11.5 才彎腰伸手往治療車下層取物。從影片開頭到洗手結束前皆未接觸其他物品。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "1a",
+     "verdict": "錯誤",
+     "explanation": "00:02.0 按壓洗手液開始洗手，00:07.0 雙手分開停止搓洗，隨後於 00:09.0–00:11.0 指向紀錄單查看，洗手時間共 5.0 秒，未達 10 秒。",
+     "times": [
+      [
+       2.0,
+       7.0
+      ]
+     ],
+     "evidence": [
+      "clip@0-13",
+      "burst@2.5-5.5 #2",
+      "burst@5.5-7.8 #7"
+     ],
+     "confidence": 0.95,
+     "reason": null,
+     "source": "vlm",
+     "window": [
+      0.0,
+      13.0
+     ]
+    },
+    {
+     "criterion_id": "1b",
+     "verdict": "錯誤",
+     "explanation": "00:03.0–00:05.0 做「內」（掌心對掌心）與「夾」（十指交叉搓指縫），00:05.2–00:07.0 做「外」（手心搓手背），00:07.0 即雙手分開結束洗手，缺少「弓、大、立、腕」四個動作。",
+     "times": [
+      [
+       2.0,
+       7.0
+      ]
+     ],
+     "evidence": [
+      "clip@0-13",
+      "burst@2.5-5.5 #3",
+      "burst@2.5-5.5 #8",
+      "burst@5.5-7.8 #0",
+      "burst@5.5-7.8 #5"
+     ],
+     "confidence": 0.95,
+     "reason": null,
+     "source": "vlm",
+     "window": [
+      0.0,
+      13.0
+     ]
+    },
+    {
+     "criterion_id": "1c",
+     "verdict": "正確",
+     "explanation": "已檢查 00:00.0–00:13.0 全段：00:00.0–00:01.5 雙手置於身前未接觸任何物品，00:02.0–00:02.5 按壓乾洗手液，00:03.0–00:07.5 搓洗雙手，00:08.0–00:11.0 雙手懸空於身前，直到 00:11.5 才彎腰伸手往治療車下層取物。從影片開頭到洗手結束前皆未接觸其他物品。",
+     "times": [],
+     "evidence": [
+      "clip@0-13"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "source": "vlm",
+     "window": [
+      0.0,
+      13.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 2,
+   "verdict": "待判定",
+   "explanation": "2a「取出 vial 前，實際查看給藥紀錄單累計至少 10 秒。紀錄單未入鏡或本身遭遮擋，無法確認查看時間時判無法判定（藥單看不見）；紀錄單看得到、其他原因無法確認時，步驟 2 整步錯誤。」待判定：等待評分 agent 看畫面判定（區間 00:09–00:20）；2b「取出 vial 前查看紀錄單時有用手指指出紀錄單」待判定：等待評分 agent 看畫面判定（區間 00:09–00:20）；2d「取出 vial，並標出藥瓶取出的時間點」待判定：等待評分 agent 看畫面判定（區間 00:09–00:20）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "2a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:09–00:20）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      9.0,
+      20.0
+     ]
+    },
+    {
+     "criterion_id": "2b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:09–00:20）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      9.0,
+      20.0
+     ]
+    },
+    {
+     "criterion_id": "2d",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:09–00:20）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      9.0,
+      20.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 3,
+   "verdict": "正確",
+   "explanation": "3a「學生有拿起藥物檢視（舉到眼前、轉動看標籤或粉末）」正確：00:18–00:22 學生用左手拿起 vial 粉劑藥瓶舉至胸前，低頭檢視並用右手食指指讀轉動看標籤與瓶身，於 00:22 放回桌面。影片限制，無法得知檢查內容是否正確；3b「確實檢查出藥物有無變質、過期」無法判定：影片限制，無法得知學生的檢查是否正確；本步驟暫以是否有看藥物為標準，無法判定。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "3a",
+     "verdict": "正確",
+     "explanation": "00:18–00:22 學生用左手拿起 vial 粉劑藥瓶舉至胸前，低頭檢視並用右手食指指讀轉動看標籤與瓶身，於 00:22 放回桌面。影片限制，無法得知檢查內容是否正確。",
+     "times": [
+      [
+       18.0,
+       22.0
+      ]
+     ],
+     "evidence": [
+      "ov@16-24 #2",
+      "ov@16-24 #3",
+      "ov@16-24 #4",
+      "ov@16-24 #5",
+      "ov@16-24 #6"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "source": "vlm",
+     "window": [
+      16.0,
+      24.0
+     ]
+    },
+    {
+     "criterion_id": "3b",
+     "verdict": "無法判定",
+     "source": "fixed",
+     "explanation": "影片限制，無法得知學生的檢查是否正確；本步驟暫以是否有看藥物為標準，無法判定。",
+     "evidence": [],
+     "confidence": 1.0,
+     "reason": "資訊不足",
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 4,
+   "verdict": "待判定",
+   "explanation": "4a「取出 vial 後、抽藥前持藥瓶核對，實際查看給藥紀錄單累計至少 10 秒。紀錄單未入鏡或本身遭遮擋，無法確認查看時間時判無法判定（藥單看不見）。」待判定：等待評分 agent 看畫面判定（區間 00:16–02:27）；4b「查看給藥紀錄單時明顯用手指指出紀錄單」待判定：等待評分 agent 看畫面判定（區間 00:16–02:27）；4c「確認的藥物與紀錄單相符」無法判定：鏡頭看不到藥瓶標籤與紀錄單內容，無法判定；4d「抽藥前拿起稀釋液檢查效期與有無異物」待判定：等待評分 agent 看畫面判定（切分步驟 4「稀釋液」段，區間 00:15–02:31）；4e「撕開空針包裝前，用手指指出包裝核對」待判定：等待評分 agent 看畫面判定（切分步驟 4「空針包裝」段，區間 01:06–01:35）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "4a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:16–02:27）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      16.0,
+      147.0
+     ]
+    },
+    {
+     "criterion_id": "4b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:16–02:27）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      16.0,
+      147.0
+     ]
+    },
+    {
+     "criterion_id": "4c",
+     "verdict": "無法判定",
+     "source": "fixed",
+     "explanation": "鏡頭看不到藥瓶標籤與紀錄單內容，無法判定。",
+     "evidence": [],
+     "confidence": 1.0,
+     "reason": "資訊不足",
+     "window": null
+    },
+    {
+     "criterion_id": "4d",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（切分步驟 4「稀釋液」段，區間 00:15–02:31）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      15.0,
+      151.0
+     ]
+    },
+    {
+     "criterion_id": "4e",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（切分步驟 4「空針包裝」段，區間 01:06–01:35）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      66.0,
+      95.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 5,
+   "verdict": "待判定",
+   "explanation": "5a「將 vial 瓶口打開」待判定：等待評分 agent 看畫面判定（區間 00:54–01:01）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "5a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:54–01:01）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      54.5,
+      61.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 6,
+   "verdict": "待判定",
+   "explanation": "6a「以酒精棉片消毒 vial 瓶口」待判定：等待評分 agent 看畫面判定（區間 00:55–01:07）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "6a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 00:55–01:07）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      55.5,
+      67.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 7,
+   "verdict": "待判定",
+   "explanation": "7a「消毒稀釋液瓶口」待判定：等待評分 agent 看畫面判定（區間 01:03–01:10）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "7a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 01:03–01:10）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      63.5,
+      70.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 8,
+   "verdict": "待判定",
+   "explanation": "8a「打開稀釋液瓶口」待判定：等待評分 agent 看畫面判定（區間 01:39–01:55）；8b「先用酒精棉片消毒稀釋液瓶口，才打開瓶口（打開後才消毒為錯誤；完全沒消毒時本項正確，由 7a 扣分）」待判定：等待評分 agent 看畫面判定（區間 01:03–01:55）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "8a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 01:39–01:55）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      99.0,
+      115.0
+     ]
+    },
+    {
+     "criterion_id": "8b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 01:03–01:55）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      63.5,
+      115.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 9,
+   "verdict": "正確",
+   "explanation": "9a「撕開空針包裝袋」正確：切分結果：步驟 9 於 01:16–01:31（ov@65-77 #7-#8(75.5-77.0s) 拿起長條形空針包裝檢視，ov@82-122 #1(87.0s) 雙手撕開空針包裝袋，#2(92.0s) 包裝已打開並開始隔包裝固定針頭）。",
+   "confidence": 0.75,
+   "criteria": [
+    {
+     "criterion_id": "9a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 9 於 01:16–01:31（ov@65-77 #7-#8(75.5-77.0s) 拿起長條形空針包裝檢視，ov@82-122 #1(87.0s) 雙手撕開空針包裝袋，#2(92.0s) 包裝已打開並開始隔包裝固定針頭）。",
+     "evidence": [
+      "seg:step 9"
+     ],
+     "confidence": 0.75,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 10,
+   "verdict": "待判定",
+   "explanation": "10b「固定針頭與針心：空針完全離開包裝之後，一手握住針頭蓋與針筒接合處、另一手握針筒或針心固定（常見為旋緊針頭）；只有取出後的固定才算，隔著包裝或在包裝裡旋轉不算。評分 agent 會拿到切分標出的手拿空針包裝時段（第一次使用空針之前），用來找出空針離開包裝的時間，只看取出後到第一次使用之前；看到固定 → 正確，看清楚而沒有固定 → 錯誤，看不清楚 → 無法判定，錯誤與無法判定都轉人工」待判定：等待評分 agent 看畫面判定（區間 01:29–02:17）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "10b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 01:29–02:17）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      89.0,
+      137.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 11,
+   "verdict": "不適用",
+   "explanation": "評分表已移除此步驟，不評分。",
+   "confidence": 1.0,
+   "criteria": []
+  },
+  {
+   "step_id": 12,
+   "verdict": "待判定",
+   "explanation": "12a「以左手中指及食指夾住稀釋液瓶（左撇子左右手對調也算正確）」待判定：等待評分 agent 看畫面判定（區間 02:16–02:27）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "12a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 02:16–02:27）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      136.0,
+      147.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 13,
+   "verdict": "待判定",
+   "explanation": "13a「右手將針頭插入稀釋液瓶，左手其餘手指固定針筒（左撇子左右手對調也算正確）」待判定：等待評分 agent 看畫面判定（區間 02:22–02:32）；13b「插針時針頭朝下：針頭比針筒尾端低（由上往下或斜向下插入）；針筒水平或針頭朝上算錯誤；插針不只一次時以最後一次為準」待判定：等待評分 agent 看畫面判定（區間 02:22–02:32）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "13a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 02:22–02:32）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      142.0,
+      152.0
+     ]
+    },
+    {
+     "criterion_id": "13b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 02:22–02:32）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      142.0,
+      152.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 14,
+   "verdict": "待判定",
+   "explanation": "14a「右手持針心尾端環狀處，未碰觸外露的針心推桿（手指在外筒或翼緣上不算碰觸）（左撇子左右手對調也算正確）」待判定：等待評分 agent 看畫面判定（區間 02:28–03:02）；14b「抽出稀釋液至所需量之刻度」無法判定：看不清針筒刻度，無法判定。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "14a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 02:28–03:02）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      148.0,
+      182.5
+     ]
+    },
+    {
+     "criterion_id": "14b",
+     "verdict": "無法判定",
+     "source": "fixed",
+     "explanation": "看不清針筒刻度，無法判定。",
+     "evidence": [],
+     "confidence": 1.0,
+     "reason": "資訊不足",
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 15,
+   "verdict": "待判定",
+   "explanation": "15a「酒精棉片墊在針心與針頭交接處」待判定：等待評分 agent 看畫面判定（切分未找到步驟 15，要在整個區間（步驟 14–18 之間）內找；區間 02:28–03:22）；15b「先墊酒精棉片才彈針」無法判定：切分結果未定位步驟 15、16、17，無法取得要看的畫面區間。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "15a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（切分未找到步驟 15，要在整個區間（步驟 14–18 之間）內找；區間 02:28–03:22）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      148.0,
+      202.0
+     ]
+    },
+    {
+     "criterion_id": "15b",
+     "verdict": "無法判定",
+     "source": "rule",
+     "explanation": "切分結果未定位步驟 15、16、17，無法取得要看的畫面區間。",
+     "evidence": [
+      "seg:step 15"
+     ],
+     "confidence": 0.0,
+     "reason": "切分未定位",
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 16,
+   "verdict": "不適用",
+   "explanation": "評分表已移除此步驟，不評分。",
+   "confidence": 1.0,
+   "criteria": []
+  },
+  {
+   "step_id": 17,
+   "verdict": "錯誤",
+   "explanation": "17a「手指輕彈空針（聽到彈擊聲且看到手指彈針筒）」錯誤：切分結果：步驟 17 未執行（ov@176-186 #3-#7(179.8-184.8s) 及 zoom@179.8、zoom@181.0、zoom@182.2、zoom@183.5 顯示針頭離開稀釋液瓶後直接刺入 vial（步驟 18），完全未做排氣回抽與彈針動作（無 15/16 外框時段））；17b「推針心排出空針內空氣（外露的推桿變短）」錯誤：切分結果：步驟 17 未執行（ov@176-186 #3-#7(179.8-184.8s) 及 zoom@179.8、zoom@181.0、zoom@182.2、zoom@183.5 顯示針頭離開稀釋液瓶後直接刺入 vial（步驟 18），完全未做排氣回抽與彈針動作（無 15/16 外框時段））。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "17a",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 17 未執行（ov@176-186 #3-#7(179.8-184.8s) 及 zoom@179.8、zoom@181.0、zoom@182.2、zoom@183.5 顯示針頭離開稀釋液瓶後直接刺入 vial（步驟 18），完全未做排氣回抽與彈針動作（無 15/16 外框時段））。",
+     "evidence": [
+      "seg:step 17"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "17b",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 17 未執行（ov@176-186 #3-#7(179.8-184.8s) 及 zoom@179.8、zoom@181.0、zoom@182.2、zoom@183.5 顯示針頭離開稀釋液瓶後直接刺入 vial（步驟 18），完全未做排氣回抽與彈針動作（無 15/16 外框時段））。",
+     "evidence": [
+      "seg:step 17"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 18,
+   "verdict": "待判定",
+   "explanation": "18a「將稀釋液打入 vial」正確：切分結果：步驟 18 於 03:05–03:20（ov@176-186 #7(184.8s) 針頭移至 vial 瓶口上方，#8(186.0s) 持毛筆方式將針頭刺入 vial 中心，global #23-#24(188.0-196.0s)、ov@170-210 #4-#6(190.0-200.0s) 推針心打入稀釋液並拔出針頭）；18b「以持毛筆方式持針：拇指與食指、中指握住針筒外管，針筒一定要垂直向下插入，手指不碰觸針頭、針座及活塞柄內側（只判插針那一刻）」待判定：等待評分 agent 看畫面判定（區間 03:03–03:22）；18c「針頭插入 vial 中心」待判定：等待評分 agent 看畫面判定（區間 03:03–03:22）；18d「vial 放在桌面上，持針筒垂直刺入（不要求另一手扶 vial；刺穿瓶塞時 vial 拿離桌面不正確，刺穿後拿起可以）」待判定：等待評分 agent 看畫面判定（區間 03:03–03:22）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "18a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 18 於 03:05–03:20（ov@176-186 #7(184.8s) 針頭移至 vial 瓶口上方，#8(186.0s) 持毛筆方式將針頭刺入 vial 中心，global #23-#24(188.0-196.0s)、ov@170-210 #4-#6(190.0-200.0s) 推針心打入稀釋液並拔出針頭）。",
+     "evidence": [
+      "seg:step 18"
+     ],
+     "confidence": 0.85,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "18b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:03–03:22）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      183.0,
+      202.0
+     ]
+    },
+    {
+     "criterion_id": "18c",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:03–03:22）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      183.0,
+      202.0
+     ]
+    },
+    {
+     "criterion_id": "18d",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:03–03:22）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      183.0,
+      202.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 19,
+   "verdict": "待判定",
+   "explanation": "19a「抽出針頭並套回針頭套」正確：切分結果：步驟 19 於 03:20–03:25（ov@200-240 #0(200.0s) 針頭離開 vial，ov@199-235 #1(203.5s)、global #25(204.0s) 單手將空針針頭插回針架上的針頭套，ov@200-240 #1(205.0s) 放手完成回套）；19b「單手套回：針頭套放在桌上或針架上（不可拿在手上），針尖進入針頭套之前另一手沒有碰針頭套；針尖入套後可用另一手扶住、壓緊，套子歪了用另一手壓正也可以，但針尖不可刺出套子」待判定：等待評分 agent 看畫面判定（區間 03:18–03:27）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "19a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 19 於 03:20–03:25（ov@200-240 #0(200.0s) 針頭離開 vial，ov@199-235 #1(203.5s)、global #25(204.0s) 單手將空針針頭插回針架上的針頭套，ov@200-240 #1(205.0s) 放手完成回套）。",
+     "evidence": [
+      "seg:step 19"
+     ],
+     "confidence": 0.8,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "19b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:18–03:27）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      198.0,
+      207.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 20,
+   "verdict": "待判定",
+   "explanation": "20a「雙手旋轉 vial 讓稀釋液與粉劑融合（雙手掌心夾住 vial 來回搓滾或旋轉）」待判定：等待評分 agent 看畫面判定（區間 03:23–03:45）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "20a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:23–03:45）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      203.6,
+      225.8
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 21,
+   "verdict": "不適用",
+   "explanation": "評分表已移除此步驟，不評分。",
+   "confidence": 1.0,
+   "criteria": []
+  },
+  {
+   "step_id": 22,
+   "verdict": "待判定",
+   "explanation": "22a「將空氣打入 vial」正確：切分結果：步驟 22 於 03:49–03:53（ov@200-240 #6(230.0s)、ov@199-235 #7(230.5s) 將空針刺入桌面上的 vial 中心並推入空氣（230.8s 為候選點），ov@199-235 #8(235.0s) 已翻轉倒舉）；22b「以持毛筆方式持針：拇指與食指、中指握住針筒外管，針筒一定要垂直向下插入，手指不碰觸針頭、針座及活塞柄內側（只判插針那一刻）」待判定：等待評分 agent 看畫面判定（區間 03:47–03:55）；22c「針頭插入 vial 中心」待判定：等待評分 agent 看畫面判定（區間 03:47–03:55）；22d「vial 放在桌面上，持針筒垂直刺入並打入空氣（不要求另一手扶 vial）；刺入或打入空氣時 vial 拿離桌面不正確（打完空氣後舉起倒置屬步驟 23）」待判定：等待評分 agent 看畫面判定（區間 03:47–03:55）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "22a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 22 於 03:49–03:53（ov@200-240 #6(230.0s)、ov@199-235 #7(230.5s) 將空針刺入桌面上的 vial 中心並推入空氣（230.8s 為候選點），ov@199-235 #8(235.0s) 已翻轉倒舉）。",
+     "evidence": [
+      "seg:step 22"
+     ],
+     "confidence": 0.75,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "22b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:47–03:55）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      227.0,
+      235.5
+     ]
+    },
+    {
+     "criterion_id": "22c",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:47–03:55）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      227.0,
+      235.5
+     ]
+    },
+    {
+     "criterion_id": "22d",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:47–03:55）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      227.0,
+      235.5
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 23,
+   "verdict": "正確",
+   "explanation": "23a「將 vial 舉起倒置，空針朝上、瓶口朝下」正確：切分結果：步驟 23 於 03:53–04:34（ov@199-235 #8(235.0s)、global #29(236.0s) 將 vial 翻轉倒舉於眼前（空針朝上、瓶口朝下），global #30-#33(244.0-268.0s)、ov@270-282 #0-#1(270.0-271.5s) 維持倒舉，zoom@272.5 將 vial 往下放，zoom@273.5 放到桌面拔針，ov@270-282 #3(274.5s) 針頭已拔出）。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "23a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 23 於 03:53–04:34（ov@199-235 #8(235.0s)、global #29(236.0s) 將 vial 翻轉倒舉於眼前（空針朝上、瓶口朝下），global #30-#33(244.0-268.0s)、ov@270-282 #0-#1(270.0-271.5s) 維持倒舉，zoom@272.5 將 vial 往下放，zoom@273.5 放到桌面拔針，ov@270-282 #3(274.5s) 針頭已拔出）。",
+     "evidence": [
+      "seg:step 23"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 24,
+   "verdict": "待判定",
+   "explanation": "24a「右手持針心尾端環狀處，未碰觸外露的針心推桿（手指在外筒或翼緣上不算碰觸）（左撇子左右手對調也算正確）」待判定：等待評分 agent 看畫面判定（區間 03:56–04:34）；24b「抽出藥液至所需藥量之刻度」無法判定：看不清針筒刻度，無法判定；24c「垂直抽藥：抽藥液時空針保持垂直，不可低於 90 度」待判定：等待評分 agent 看畫面判定（區間 03:51–04:36）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "24a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:56–04:34）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      236.0,
+      274.0
+     ]
+    },
+    {
+     "criterion_id": "24b",
+     "verdict": "無法判定",
+     "source": "fixed",
+     "explanation": "看不清針筒刻度，無法判定。",
+     "evidence": [],
+     "confidence": 1.0,
+     "reason": "資訊不足",
+     "window": null
+    },
+    {
+     "criterion_id": "24c",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 03:51–04:36）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      231.5,
+      276.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 25,
+   "verdict": "待判定",
+   "explanation": "25a「酒精棉片墊在針柄」待判定：等待評分 agent 看畫面判定（切分未找到步驟 25，要在整個區間（步驟 24–28 之間）內找；區間 03:56–04:42）；25b「先墊酒精棉片才彈針」無法判定：切分結果未定位步驟 25、26、27，無法取得要看的畫面區間。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "25a",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（切分未找到步驟 25，要在整個區間（步驟 24–28 之間）內找；區間 03:56–04:42）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      236.0,
+      282.0
+     ]
+    },
+    {
+     "criterion_id": "25b",
+     "verdict": "無法判定",
+     "source": "rule",
+     "explanation": "切分結果未定位步驟 25、26、27，無法取得要看的畫面區間。",
+     "evidence": [
+      "seg:step 25"
+     ],
+     "confidence": 0.0,
+     "reason": "切分未定位",
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 26,
+   "verdict": "錯誤",
+   "explanation": "26b「針筒垂直、針頭向上」錯誤：切分結果：步驟 26 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 清楚顯示拔針後直接單手回套（步驟 28），未將針筒垂直拿起往後回抽針心）。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "26b",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 26 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 清楚顯示拔針後直接單手回套（步驟 28），未將針筒垂直拿起往後回抽針心）。",
+     "evidence": [
+      "seg:step 26"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 27,
+   "verdict": "錯誤",
+   "explanation": "27a「手指輕彈空針（聽到彈擊聲且看到手指彈針筒）」錯誤：切分結果：步驟 27 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 顯示拔針後直接單手回套，完全未做排氣回抽與彈針動作（無 25/26 外框時段））；27b「推針心排出空針內空氣（外露的推桿變短）」錯誤：切分結果：步驟 27 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 顯示拔針後直接單手回套，完全未做排氣回抽與彈針動作（無 25/26 外框時段））。",
+   "confidence": 0.9,
+   "criteria": [
+    {
+     "criterion_id": "27a",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 27 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 顯示拔針後直接單手回套，完全未做排氣回抽與彈針動作（無 25/26 外框時段））。",
+     "evidence": [
+      "seg:step 27"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "27b",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 27 未執行（ov@270-282 #2-#6(273.0-279.0s) 及 zoom@272.5、zoom@273.5、zoom@275.0、zoom@276.5 顯示拔針後直接單手回套，完全未做排氣回抽與彈針動作（無 25/26 外框時段））。",
+     "evidence": [
+      "seg:step 27"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 28,
+   "verdict": "待判定",
+   "explanation": "28a「套回針頭套」正確：切分結果：步驟 28 於 04:34–04:40（ov@270-282 #3(274.5s)、zoom@275.0 針頭離開 vial 移向針架，zoom@276.5、global #34(276.0s)、ov@270-282 #4-#6(276.0-279.0s) 單手將針頭插回針架上的針頭套並壓緊固定（280.0s 為候選點））；28b「單手套回：針頭套放在桌上或針架上（不可拿在手上），針尖進入針頭套之前另一手沒有碰針頭套；針尖入套後可用另一手扶住、壓緊，套子歪了用另一手壓正也可以，但針尖不可刺出套子」待判定：等待評分 agent 看畫面判定（區間 04:32–04:42）。",
+   "confidence": 0.0,
+   "criteria": [
+    {
+     "criterion_id": "28a",
+     "verdict": "正確",
+     "source": "rule",
+     "explanation": "切分結果：步驟 28 於 04:34–04:40（ov@270-282 #3(274.5s)、zoom@275.0 針頭離開 vial 移向針架，zoom@276.5、global #34(276.0s)、ov@270-282 #4-#6(276.0-279.0s) 單手將針頭插回針架上的針頭套並壓緊固定（280.0s 為候選點））。",
+     "evidence": [
+      "seg:step 28"
+     ],
+     "confidence": 0.9,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "28b",
+     "verdict": "待判定",
+     "source": "vlm",
+     "explanation": "等待評分 agent 看畫面判定（區間 04:32–04:42）。",
+     "evidence": [],
+     "confidence": 0.0,
+     "reason": null,
+     "window": [
+      272.5,
+      282.0
+     ]
+    }
+   ]
+  },
+  {
+   "step_id": 29,
+   "verdict": "錯誤",
+   "explanation": "29a「抽藥並放好空針後持 vial 核對，實際查看給藥紀錄單累計至少 10 秒。紀錄單未入鏡或本身遭遮擋，無法確認查看時間時判無法判定（藥單看不見）。」錯誤：切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）；29b「查看給藥紀錄單時有用手指指出紀錄單」錯誤：切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）；29d「抽完藥並將空針放上針座後，再拿起 vial 與給藥紀錄單核對」錯誤：切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）。",
+   "confidence": 0.85,
+   "criteria": [
+    {
+     "criterion_id": "29a",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）。",
+     "evidence": [
+      "seg:step 29"
+     ],
+     "confidence": 0.85,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "29b",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）。",
+     "evidence": [
+      "seg:step 29"
+     ],
+     "confidence": 0.85,
+     "reason": null,
+     "window": null
+    },
+    {
+     "criterion_id": "29d",
+     "verdict": "錯誤",
+     "source": "rule",
+     "explanation": "切分結果：步驟 29 未執行（ov@290-350 #0-#8(290.0-350.0s) 及 ov@350-396.8 #0-#8(350.0-396.8s) 顯示步驟 30 後直到影片結束，vial 空瓶與稀釋液瓶一直留在治療車桌面上完全未被拿起或丟入收集筒，且整個畫面未見給藥紀錄單）。",
+     "evidence": [
+      "seg:step 29"
+     ],
+     "confidence": 0.85,
+     "reason": null,
+     "window": null
+    }
+   ]
+  },
+  {
+   "step_id": 30,
+   "verdict": "不適用",
+   "explanation": "評分表已移除此步驟，不評分。",
+   "confidence": 1.0,
+   "criteria": []
+  }
+ ]
+}
