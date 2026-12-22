@@ -13,6 +13,7 @@
 ## 檢查清單（規則見 AGENTS.md）
 
 - [ ] 已對這個分支相對 `main` 的完整變更做 code review，結果寫在上面
+- [ ] 改到 `backend/app/api/`、上傳或影片處理、`.github/workflows/`、Dockerfile、依賴、憑證讀取或防呆（`.claude/`、`.githooks/`）時，已另外執行 `/security-review`，結果寫在上面；沒改到這些就不需要
 - [ ] 文件已同步（README、TESTING、SKILL.md、CHANGELOG 等），或已寫明不需要更新的原因
 - [ ] 沒有模型權重、憑證、影片、影格圖片、標記表或學生姓名（只用影片 ID）
 - [ ] SOP 規則（`SKILL.md`、`criteria/`、`rubric.json`、`sop-video-skill/references/`）沒有改，或：

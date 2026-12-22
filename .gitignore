@@ -17,8 +17,12 @@ node_modules/
 # OS
 .DS_Store
 
-# Local tooling
-.claude/
+# Local tooling: Claude Code personal settings and worktrees stay local; .claude/settings.json, hooks/,
+# skills/ and rules/ are shared (AGENTS.md)
+.claude/settings.local.json
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+CLAUDE.local.md
 
 # Local notes
 抽藥考試評分_最新方法整理.md

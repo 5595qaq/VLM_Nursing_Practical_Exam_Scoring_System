@@ -54,6 +54,13 @@ python sop-video-grading/scripts/make_segmentation_bundle.py sop-video-grading/r
 python sop-video-grading/scripts/skill_doc.py -o SKILL.full.md  # 組出評分 agent 讀到的完整 SKILL.md（SKILL.md + criteria/）
 ```
 
+防呆（`.githooks/check_commit_safety.py` 與 `.claude/hooks/guard_command.py`，見 README「協作規則與防呆」）的測試在 `tests/guardrails/`，只需要 pytest 與 git：檢查擋下的檔案類型、從標記表影片檔名取出姓名（日期與多支影片共用的字不算）、錯誤訊息不顯示姓名、`git add -f`／`--no-verify`／`sop_grading_cli --force` 被擋、付費評分要確認、`gh pr create` 要有填好的 Code review 一節，以及 hook 的輸入輸出格式：
+
+```bash
+pytest tests/guardrails -q
+python .githooks/check_commit_safety.py --all   # 檢查目前被追蹤的檔案
+```
+
 合併 SOP 規則的 PR 前，CI 會跑版本檢查（分支版本要改成正式版本；改了規則要遞增版本、寫進 `CHANGELOG.md` 並移走 `changelog.d/` 的片段，見 AGENTS.md「多人協作」）。本機可以先跑；疊代中的分支版本（例如 `0.29-10b.1`）在這裡失敗是正常的：
 
 ```bash
