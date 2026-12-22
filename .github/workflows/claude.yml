@@ -33,9 +33,13 @@ jobs:
         with:
           fetch-depth: 1
 
-      # .claude/settings.json 的 hook 擋下沒啟用共用 git hooks 的 commit（AGENTS.md「Git 與本機檔案」）
+      # .claude/settings.json 的 hook 擋下沒啟用共用 git hooks 的 commit（AGENTS.md「Git 與本機檔案」）。
+      # 用這裡 checkout 的預設分支版本複製一份到 runner 暫存區：之後切到 PR 分支時，
+      # 仍執行受信任的 hook，而不是 PR 裡可能被改過的 .githooks/
       - name: Enable shared git hooks
-        run: git config core.hooksPath .githooks
+        run: |
+          cp -r .githooks "$RUNNER_TEMP/.githooks"
+          git config core.hooksPath "$RUNNER_TEMP/.githooks"
 
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
