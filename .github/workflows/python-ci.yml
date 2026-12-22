@@ -35,6 +35,14 @@ jobs:
           python sop-video-grading/scripts/check_versions.py
         fi
 
+    # 2c. 不得提交的檔案（AGENTS.md「Git 與本機檔案」）：模型權重、影片、影格圖片、標記表、.env、secrets/。
+    #     姓名檢查需要本機的標記表，只在 pre-commit 做；這裡另跑防呆本身的測試
+    - name: Check committed files and guardrail tests
+      run: |
+        python .githooks/check_commit_safety.py --all
+        pip install pytest
+        pytest tests/guardrails/ -v
+
     # 3. 安裝必要套件 (pytest, fastapi, sqlalchemy 等)
     - name: Install dependencies
       run: |

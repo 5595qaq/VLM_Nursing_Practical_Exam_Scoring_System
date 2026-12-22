@@ -1,0 +1,12 @@
+#!/bin/sh
+# Enable once per clone: git config core.hooksPath .githooks  (see README「協作規則與防呆」)
+# Refuses model weights, videos, frames, label sheets, .env, secrets/ and student names (AGENTS.md).
+# the checker next to this script, not the working tree's copy: CI may run a trusted copy of .githooks/
+dir=$(dirname "$0")
+for py in python3 python; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>/dev/null; then
+    exec "$py" "$dir/check_commit_safety.py" --staged
+  fi
+done
+echo "pre-commit: 找不到 Python 3.10 以上，無法檢查暫存區（AGENTS.md「Git 與本機檔案」）" >&2
+exit 1

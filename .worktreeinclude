@@ -1,0 +1,4 @@
+# Ignored files that `claude -w` / Claude Code worktrees copy from the main checkout (syntax as .gitignore).
+# Without them a worktree cannot run sop_grading_cli (AGENTS.md「執行評分」). Keep this to small local files.
+.env
+secrets/
