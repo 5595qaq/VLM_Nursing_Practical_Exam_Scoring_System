@@ -634,17 +634,34 @@ docker compose down
 
 | Workflow | 觸發 | 內容 |
 | --- | --- | --- |
-| `python-ci.yml` | push 或 PR 到 `main`、`release/**` | 先檢查 SOP 規則版本（`check_versions.py`，PR 時和目標分支比），再跑 `tests/sop_skill/`、`tests/sop_grading/` 與前端 Node 測試，再以 PostgreSQL 跑後端 pytest |
+| `python-ci.yml` | push 或 PR 到 `main`、`release/**` | 先檢查 SOP 規則版本（`check_versions.py`，PR 時和目標分支比）與不得提交的檔案（`.githooks/check_commit_safety.py --all`、`tests/guardrails/`），再跑 `tests/sop_skill/`、`tests/sop_grading/` 與前端 Node 測試，再以 PostgreSQL 跑後端 pytest |
 | `claude-code-review.yml` | PR 開啟、推送新提交、重新開啟或轉為可審查 | Claude 以 code-review 外掛審查 PR，結果以行內留言貼回（草稿與 fork 的 PR 不審查） |
 | `claude.yml` | issue／PR 留言、review 或新 issue 中提到 `@claude` | Claude 回應並可推送提交；只有具寫入權限的人能觸發 |
 
 兩個 Claude workflow 需要在 repo secrets 設定 `CLAUDE_CODE_OAUTH_TOKEN`。注意 `python-ci.yml` 只對目標為 `main`／`release/**` 的 PR 執行，疊在其他功能分支上的 PR 需要在本機自行跑測試。
 
+### 協作規則與防呆
+
 協作規則（溝通語言、模型權重不得提交、測試範圍、多人分工與版本號）寫在 [AGENTS.md](AGENTS.md)，`CLAUDE.md` 會引用它；開 PR 時 `.github/pull_request_template.md` 會帶出檢查清單。建議在 GitHub 的 branch protection 把 `python-ci` 設為合併 `main` 的必要檢查，版本檢查才真的擋得住。
+
+不能有例外的規則由程式檢查，不只寫在文件裡：
+
+- **git pre-commit**（每個 clone 執行一次 `git config core.hooksPath .githooks`）：`.githooks/check_commit_safety.py` 擋下暫存區裡的模型權重、影片、圖片、標記表與核對表、`.env`、`secrets/`，以及新增內容裡的學生姓名（從本機標記表的影片檔名取出，只回報檔案與行號，不顯示姓名；worktree 會讀主工作目錄的標記表；沒有標記表時略過這一項）。需要 Python 3.10 以上。
+- **Claude Code**（`.claude/settings.json`，團隊共用；個人設定放 `.claude/settings.local.json`，不提交）：不讀 `.env` 與 `secrets/`；`.claude/hooks/guard_command.py` 擋 `git add -f`、`git commit --no-verify`、還沒啟用上面 git hooks 的 commit、`sop_grading_cli --force／--allow-dirty`，以及「Code review 結果」一節沒填的 `gh pr create`；其他 `sop_grading_cli` 執行（付費）一律跳出確認。流程寫在 `.claude/skills/`（`sop-run`、`sop-iterate`、`sop-review-page`），只在處理特定目錄時需要的規則寫在 `.claude/rules/`。
+- **worktree**：`claude -w` 開的 worktree 會依 `.worktreeinclude` 從主工作目錄複製 `.env` 與 `secrets/`。
 
 ## 目錄結構
 ```text
 my-awesome-project/
+├── .claude/
+│   ├── settings.json            # 團隊共用的 Claude Code 權限與 hook（settings.local.json 不提交）
+│   ├── hooks/guard_command.py   # 擋 git add -f、--no-verify 等；付費評分前確認
+│   ├── skills/                  # sop-run、sop-iterate、sop-review-page 流程
+│   └── rules/step10.md          # 處理 sop-video-grading/、sop-video-skill/ 時載入
+├── .githooks/
+│   ├── pre-commit               # git config core.hooksPath .githooks 後啟用
+│   └── check_commit_safety.py   # 不得提交的檔案與學生姓名
+├── .worktreeinclude             # claude -w 的 worktree 要複製的 .env、secrets/
 ├── .github/
 │   ├── CODEOWNERS               # 各組標準的負責人（範本，認領後填入）
 │   ├── pull_request_template.md
@@ -737,6 +754,7 @@ my-awesome-project/
 │   └── scripts/
 ├── tests/
 │   ├── sop_skill/
-│   └── sop_grading/
+│   ├── sop_grading/
+│   └── guardrails/      # pre-commit 檢查與 Claude Code hook 的測試
 └── README.md
 ```
