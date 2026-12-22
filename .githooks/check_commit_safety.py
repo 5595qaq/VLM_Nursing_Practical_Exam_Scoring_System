@@ -22,7 +22,20 @@ import subprocess
 import sys
 from pathlib import Path, PurePosixPath
 
-ROOT = Path(__file__).resolve().parents[1]
+
+
+def _repo_root() -> Path:
+    """The checkout being committed (the current directory's), not where this script lives:
+    CI runs a trusted copy of .githooks/ from outside the checkout."""
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                             encoding="utf-8", check=True).stdout.strip()
+        return Path(top)
+    except (subprocess.CalledProcessError, OSError):
+        return Path(__file__).resolve().parents[1]
+
+
+ROOT = _repo_root()
 
 BLOCKED_SUFFIXES = {
     # model weights
