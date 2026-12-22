@@ -33,6 +33,10 @@ jobs:
         with:
           fetch-depth: 1
 
+      # .claude/settings.json 的 hook 擋下沒啟用共用 git hooks 的 commit（AGENTS.md「Git 與本機檔案」）
+      - name: Enable shared git hooks
+        run: git config core.hooksPath .githooks
+
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
         with:

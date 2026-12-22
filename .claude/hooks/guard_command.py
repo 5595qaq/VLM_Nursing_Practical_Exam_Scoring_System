@@ -22,13 +22,18 @@ from pathlib import Path
 SEPARATORS = {";", "&", "&&", "|", "||", "(", ")", "\n"}
 GIT_OPTS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
 # git commit short options that take a value (the rest of the cluster, or the next word)
-COMMIT_VALUE_SHORTS = set("mFCctS")
+COMMIT_VALUE_SHORTS = set("mFCct")
+# git commit short options whose optional value can only be attached (-S<keyid>, -u<mode>)
+COMMIT_ATTACHED_SHORTS = set("Su")
+GH_OPTS_WITH_VALUE = {"-R", "--repo", "--hostname"}
 REVIEW_RE = re.compile(r"^##\s*Code review[^\n]*\n(.*?)(?=^##\s|\Z)", re.MULTILINE | re.DOTALL | re.IGNORECASE)
 
 
 def segments(command: str) -> list[list[str]]:
     """Words of each simple command, split at ; & | && || and parentheses (quotes respected)."""
-    lex = shlex.shlex(command.replace("\r\n", "\n"), posix=True, punctuation_chars=";&|()\n")
+    # a line continuation (bash "\\", PowerShell "`") joins two lines into one command
+    command = re.sub(r"(\\|`)\r?\n", " ", command.replace("\r\n", "\n"))
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
     lex.whitespace = " \t\r"
     lex.whitespace_split = True
     lex.commenters = ""
@@ -84,11 +89,17 @@ def git_call(words: list[str]):
     return None
 
 
+def is_long_option(arg: str, full: str, shortest: int) -> bool:
+    """git accepts any unambiguous prefix of a long option: --no-veri means --no-verify."""
+    name = arg.split("=", 1)[0]
+    return len(name) >= shortest and full.startswith(name)
+
+
 def add_is_forced(args: list[str]) -> bool:
     for a in args:
         if a == "--":
             return False
-        if a == "--force" or (re.fullmatch(r"-[A-Za-z]+", a) and "f" in a):
+        if is_long_option(a, "--force", 3) or (re.fullmatch(r"-[A-Za-z]+", a) and "f" in a):
             return True
     return False
 
@@ -101,7 +112,7 @@ def commit_skips_hooks(args: list[str]) -> bool:
             continue
         if a == "--":
             return False
-        if a in ("--no-verify", "--no-verify=true"):
+        if is_long_option(a, "--no-verify", len("--no-veri")):  # --no-ver is ambiguous with --no-verbose
             return True
         if a.startswith("--"):
             continue
@@ -111,6 +122,8 @@ def commit_skips_hooks(args: list[str]) -> bool:
                     return True
                 if ch in COMMIT_VALUE_SHORTS:
                     skip_next = k == len(a) - 2  # the value is the next word
+                    break
+                if ch in COMMIT_ATTACHED_SHORTS:
                     break
     return False
 
@@ -127,6 +140,36 @@ def hooks_enabled(cwd: str, globals_: list[str]) -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     return value.replace("\\", "/").rstrip("/").endswith(".githooks")
+
+
+def gh_pr_create(words: list[str]) -> bool:
+    """True for gh pr create / gh pr new, global flags such as -R owner/repo allowed anywhere."""
+    p = program_index(words)
+    if p >= len(words) or not is_program(words[p], "gh"):
+        return False
+    rest, k = [], p + 1
+    while k < len(words) and len(rest) < 2:
+        w = words[k]
+        if w in GH_OPTS_WITH_VALUE:
+            k += 2
+        elif w.startswith("-"):
+            k += 1
+        else:
+            rest.append(w)
+            k += 1
+    return rest in (["pr", "create"], ["pr", "new"])
+
+
+def changes_hooks_path(args: list[str]) -> bool:
+    """git config that sets or unsets core.hooksPath to anything but .githooks."""
+    if not any(a.lower() == "core.hookspath" for a in args):
+        return False
+    if any(a in ("--get", "--get-all", "--list", "-l") for a in args):
+        return False
+    k = next(i for i, a in enumerate(args) if a.lower() == "core.hookspath")
+    value = args[k + 1] if k + 1 < len(args) else None
+    return any(a.startswith("--unset") for a in args) or value is None or \
+        value.replace("\\", "/").rstrip("/") not in (".githooks", "./.githooks")
 
 
 def pr_body(words: list[str], command: str, cwd: str) -> str | None:
@@ -170,6 +213,8 @@ def check(command: str, cwd: str) -> tuple[str, str] | None:
             if sub == "add" and add_is_forced(args):
                 return "block", ("不得用 git add -f／--force 強制加入被忽略的檔案（AGENTS.md「Git 與本機檔案」）。"
                                  "被忽略的檔案（模型權重、標記表、影格、.env）一律不提交。")
+            if sub == "config" and changes_hooks_path(args):
+                return "block", "不要改動 core.hooksPath：pre-commit 檢查要在每次 commit 執行（只允許設成 .githooks）。"
             if sub == "commit":
                 if commit_skips_hooks(args):
                     return "block", "不得用 --no-verify／-n 略過 pre-commit 檢查（.githooks/check_commit_safety.py）。"
@@ -185,8 +230,7 @@ def check(command: str, cwd: str) -> tuple[str, str] | None:
             if not any(w in ("--help", "-h") for w in words):
                 asks.append("sop_grading_cli 會呼叫付費模型：確認影片在使用者同意的範圍內，"
                             "並已用 run_record.py 查過同一版本沒有評過（.claude/skills/sop-run/SKILL.md「執行」）。")
-        p = program_index(words)
-        if len(words) >= p + 3 and is_program(words[p], "gh") and words[p + 1:p + 3] == ["pr", "create"]:
+        if gh_pr_create(words):
             body = pr_body(words, command, cwd)
             if body is None or not review_filled(body):
                 return "block", ("PR 描述要有填好的「## Code review 結果」一節（AGENTS.md「Code review」）："
@@ -205,7 +249,11 @@ def main() -> int:
     except ValueError:
         return 0
     command = (event.get("tool_input") or {}).get("command") or ""
-    result = check(command, event.get("cwd") or ".")
+    try:
+        result = check(command, event.get("cwd") or ".")
+    except Exception as exc:  # fail closed: a broken guard must not let the command through unchecked
+        print(f"guard_command 檢查失敗（{type(exc).__name__}: {exc}），指令未執行；請回報這個錯誤。", file=sys.stderr)
+        return 2
     if result is None:
         return 0
     decision, reason = result

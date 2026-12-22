@@ -20,7 +20,6 @@ import csv
 import re
 import subprocess
 import sys
-from collections import Counter
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,8 +36,6 @@ BLOCKED_SUFFIXES = {
 BLOCKED_NAME_RE = re.compile(r"(標記表|核對|SOP標記明細).*\.(csv|xlsx)$", re.IGNORECASE)
 LABEL_GLOB = "*SOP標記明細*.csv"
 _CJK_RUN_RE = re.compile(r"[\u4e00-\u9fff]{2,}")
-# a file-name word shared by more video files than this is a station or course word, not a name
-GENERIC_MAX = 3
 
 
 def blocked_reason(path: str) -> str | None:
@@ -57,18 +54,15 @@ def blocked_reason(path: str) -> str | None:
 
 
 def personal_tokens(video_paths: list[str]) -> set[str]:
-    """Student names taken from the label sheet's video file names (the 8 digits in front are the exam date)."""
-    # the label sheet has one row per step: count each video once
-    stems = sorted({PurePosixPath(v.replace("\\", "/")).stem for v in video_paths if v.strip()})
-    words = Counter()
-    per_stem = []
-    for stem in stems:
-        found = set(_CJK_RUN_RE.findall(stem))
-        per_stem.append(found)
-        words.update(found)
+    """Student names taken from the label sheet's video file names.
+
+    The names are ``<exam date>_<name>`` or ``<name>-<station word>``: the name is what is left after
+    dropping a leading number and everything from the first hyphen, however many videos a student has."""
     tokens = set()
-    for stem, found in zip(stems, per_stem):
-        tokens.update(w for w in found if words[w] <= GENERIC_MAX)
+    for v in video_paths:
+        stem = PurePosixPath(v.replace("\\", "/")).stem
+        name_part = re.sub(r"^\d+[_-]", "", stem).split("-")[0]
+        tokens.update(_CJK_RUN_RE.findall(name_part))
     return tokens
 
 
@@ -99,19 +93,37 @@ def load_label_paths(roots: list[Path]) -> list[str] | None:
     return paths
 
 
+_HUNK_RE = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
 def added_lines(diff: str):
-    """(file, line number in the new file, text) for every added line of a unified diff with -U0."""
-    path, line_no = None, 0
+    """(file, line number in the new file, text) for every added line of a unified diff.
+
+    Hunk bodies are consumed by the line counts in their @@ header, so an added line that itself starts
+    with "++ " is never taken for a file header. Expects git diff with --src-prefix=a/ --dst-prefix=b/."""
+    path, line_no, old_left, new_left = None, 0, 0, 0
     for raw in diff.splitlines():
+        if old_left > 0 or new_left > 0:
+            if raw.startswith("+"):
+                if path is not None:
+                    yield path, line_no, raw[1:]
+                line_no += 1
+                new_left -= 1
+            elif raw.startswith("-"):
+                old_left -= 1
+            elif raw.startswith(" "):
+                line_no += 1
+                old_left -= 1
+                new_left -= 1
+            # "\ No newline at end of file" consumes nothing
+            continue
         if raw.startswith("+++ "):
             target = raw[4:]
             path = target[2:] if target.startswith("b/") else None
-        elif raw.startswith("@@"):
-            m = re.search(r"\+(\d+)", raw)
-            line_no = int(m.group(1)) if m else 0
-        elif raw.startswith("+") and path is not None:
-            yield path, line_no, raw[1:]
-            line_no += 1
+        elif m := _HUNK_RE.match(raw):
+            old_left = int(m.group(1)) if m.group(1) is not None else 1
+            line_no = int(m.group(2))
+            new_left = int(m.group(3)) if m.group(3) is not None else 1
 
 
 def find_personal(diff: str, tokens: set[str]) -> list[tuple[str, int]]:
@@ -145,7 +157,9 @@ def main(argv=None) -> int:
         if label_paths is None:
             print(f"check_commit_safety: 找不到標記表（{LABEL_GLOB}），略過姓名檢查", file=sys.stderr)
         else:
-            diff = git("diff", "--cached", "-U0", "--no-color", "--no-ext-diff", "--diff-filter=ACMR")
+            # fixed prefixes and unquoted paths whatever the user's diff.noprefix / core.quotePath say
+            diff = git("-c", "core.quotePath=false", "diff", "--cached", "-U0", "--no-color", "--no-ext-diff",
+                       "--src-prefix=a/", "--dst-prefix=b/", "--diff-filter=ACMR")
             for path, n in find_personal(diff, personal_tokens(label_paths)):
                 problems.append(f"  {path}:{n}: 含標記表影片檔名裡的學生姓名（不顯示內容），請改用影片 ID")
 
