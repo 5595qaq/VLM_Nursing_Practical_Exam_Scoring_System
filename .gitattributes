@@ -1,2 +1,5 @@
 # #192 的歷史紀錄用 SHA-256 驗證原始位元組（verify_bundle.py），checkout 時不得轉換換行。
 sop-video-grading/experiments/2026-11-23-grading30pdf185/** -text
+# 防呆的 shell 腳本由 sh 執行，CRLF 會讓 sh 出錯（core.autocrlf=true 的 Windows clone 也一樣）
+.githooks/pre-commit text eol=lf
+*.sh text eol=lf
